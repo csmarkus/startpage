@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { useTodos } from '../hooks/useTodos';
+import { useTodosContext } from '../contexts/TodosContext';
 
 const TodoList = () => {
-  const { todos, addTodo, toggleTodo, deleteTodo } = useTodos();
+  const { todos, addTodo, toggleTodo, deleteTodo } = useTodosContext();
   const [text, setText] = useState('');
 
   const handleAddTodo = (e: React.FormEvent) => {

@@ -11,6 +11,7 @@ import { useSettings } from './hooks/useSettings';
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useCommandRouter } from './hooks/useCommandRouter';
 import { BookmarksProvider, useBookmarksContext } from './contexts/BookmarksContext';
+import { TodosProvider, useTodosContext } from './contexts/TodosContext';
 
 type View = 'bookmarks' | 'todo' | 'notes' | 'pomodoro' | 'settings' | null;
 
@@ -20,11 +21,12 @@ function AppContent() {
 
   const { settings, updateSettings } = useSettings();
   const { addBookmark } = useBookmarksContext();
+  const { addTodo } = useTodosContext();
 
   useTheme(settings.theme);
   useKeyboardShortcuts(activeView, setActiveView);
 
-  const { handleCommand } = useCommandRouter(setActiveView, { addBookmark });
+  const { handleCommand } = useCommandRouter(setActiveView, { addBookmark, addTodo });
 
   return (
     <div className="relative h-full w-full text-white">
@@ -63,7 +65,9 @@ function AppContent() {
 function App() {
   return (
     <BookmarksProvider>
-      <AppContent />
+      <TodosProvider>
+        <AppContent />
+      </TodosProvider>
     </BookmarksProvider>
   );
 }

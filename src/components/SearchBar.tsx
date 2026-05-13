@@ -21,7 +21,7 @@ const SearchBar = ({ onCommand }: SearchBarProps) => {
   const runQuery = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
-    if (onCommand(trimmed.toLowerCase())) {
+    if (onCommand(trimmed)) {
       setQuery('');
       return;
     }
