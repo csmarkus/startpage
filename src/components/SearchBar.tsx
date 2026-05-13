@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import CommandSuggestions from './CommandSuggestions';
 import { useCommandSuggestions, type Suggestion } from '../hooks/useCommandSuggestions';
 import { useSuggestionNavigation } from '../hooks/useSuggestionNavigation';
+import { usePresence } from '../hooks/usePresence';
 
 interface SearchBarProps {
   onCommand: (command: string) => boolean;
@@ -14,6 +15,7 @@ const SearchBar = ({ onCommand }: SearchBarProps) => {
 
   const suggestions = useCommandSuggestions(query);
   const showSuggestions = isFocused && query.trim().length > 0 && suggestions.length > 0;
+  const { mounted: suggestionsMounted, visible: suggestionsVisible } = usePresence(showSuggestions, 180);
   const { selectedIndex, setSelectedIndex, handleKeyDown } = useSuggestionNavigation(suggestions.length);
 
   const runQuery = (text: string) => {
@@ -64,7 +66,7 @@ const SearchBar = ({ onCommand }: SearchBarProps) => {
   return (
     <form
       onSubmit={handleSearch}
-      className="w-full max-w-3xl mx-auto bg-white dark:bg-zinc-900 rounded-xl shadow-2xl overflow-hidden ring-1 ring-black/5 dark:ring-white/10 divide-y divide-zinc-100 dark:divide-zinc-800 mb-12 transition-colors"
+      className="w-full max-w-3xl mx-auto bg-white dark:bg-zinc-900 rounded-xl shadow-2xl overflow-hidden ring-1 ring-black/5 dark:ring-white/10 mb-12 transition-colors"
     >
       <div className="relative">
         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -92,18 +94,26 @@ const SearchBar = ({ onCommand }: SearchBarProps) => {
         />
       </div>
 
-      {showSuggestions && (
-        <div id="command-suggestions">
-          <CommandSuggestions
-            suggestions={suggestions}
-            selectedIndex={selectedIndex}
-            onHover={setSelectedIndex}
-            onSelect={activateSuggestion}
-          />
+      {suggestionsMounted && (
+        <div
+          id="command-suggestions"
+          aria-hidden={!suggestionsVisible}
+          className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out ${
+            suggestionsVisible ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+          }`}
+        >
+          <div className="overflow-hidden border-t border-zinc-100 dark:border-zinc-800">
+            <CommandSuggestions
+              suggestions={suggestions}
+              selectedIndex={selectedIndex}
+              onHover={setSelectedIndex}
+              onSelect={activateSuggestion}
+            />
+          </div>
         </div>
       )}
 
-      <div className="bg-zinc-50 dark:bg-zinc-950 px-4 py-2.5 flex items-center justify-end gap-x-6 text-xs text-zinc-500 dark:text-zinc-400 font-medium transition-colors">
+      <div className="border-t border-zinc-100 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 px-4 py-2.5 flex items-center justify-end gap-x-6 text-xs text-zinc-500 dark:text-zinc-400 font-medium transition-colors">
         <div className="flex items-center gap-2">
           <div className="flex gap-1">
             <kbd className="flex h-5 w-5 items-center justify-center rounded border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 font-sans text-xs text-zinc-400 dark:text-zinc-500">Alt</kbd>
