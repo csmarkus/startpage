@@ -1,28 +1,9 @@
 import { useCallback } from 'react';
+import { COMMANDS, type ActionHandlerKey, type ViewName } from '../services/commands';
 
-type View = 'bookmarks' | 'todo' | 'notes' | 'pomodoro' | 'settings' | null;
+type View = ViewName | null;
 
-interface CommandRoute {
-  aliases: string[];
-  view: Exclude<View, null>;
-}
-
-interface ActionHandlers {
-  addBookmark?: (url: string) => void;
-}
-
-const COMMAND_ROUTES: CommandRoute[] = [
-  { aliases: ['bookmarks', 'bookmark', 'b'], view: 'bookmarks' },
-  { aliases: ['todo', 'todos', 't'], view: 'todo' },
-  { aliases: ['notes', 'note', 'n'], view: 'notes' },
-  { aliases: ['pomodoro', 'timer', 'p'], view: 'pomodoro' },
-  { aliases: ['settings', 'config', 's'], view: 'settings' },
-];
-
-// Action command shortcuts: +<shortcut> <argument>
-const ACTION_SHORTCUTS: Record<string, keyof ActionHandlers> = {
-  'b': 'addBookmark',
-};
+type ActionHandlers = Partial<Record<ActionHandlerKey, (argument: string) => void>>;
 
 /**
  * Custom hook for routing text commands to views
@@ -35,25 +16,29 @@ export function useCommandRouter(
   actionHandlers?: ActionHandlers
 ) {
   const handleCommand = useCallback((cmd: string): boolean => {
-    // Check for action commands (+b URL, etc.)
-    const actionMatch = cmd.match(/^\+(\w+)\s+(.+)$/);
+    const trimmed = cmd.trim();
+
+    // Action commands: +<shortcut> <argument>
+    const actionMatch = trimmed.match(/^\+(\w+)\s+(.+)$/);
     if (actionMatch) {
       const [, shortcut, argument] = actionMatch;
-      const handlerKey = ACTION_SHORTCUTS[shortcut.toLowerCase()];
-
-      if (handlerKey && actionHandlers?.[handlerKey]) {
-        actionHandlers[handlerKey]!(argument.trim());
+      const action = COMMANDS.find(
+        (c): c is Extract<typeof c, { kind: 'action' }> =>
+          c.kind === 'action' && c.shortcut === shortcut.toLowerCase()
+      );
+      const handler = action ? actionHandlers?.[action.handlerKey] : undefined;
+      if (handler) {
+        handler(argument.trim());
         return true;
       }
     }
 
-    // Check for view navigation commands
-    const command = cmd.replace(/^\//, '').toLowerCase();
-
-    const route = COMMAND_ROUTES.find(r =>
-      r.aliases.includes(command)
+    // View navigation: bare word or /word
+    const word = trimmed.replace(/^\//, '').toLowerCase();
+    const route = COMMANDS.find(
+      (c): c is Extract<typeof c, { kind: 'view' }> =>
+        c.kind === 'view' && c.aliases.includes(word)
     );
-
     if (route) {
       setActiveView(route.view);
       return true;
