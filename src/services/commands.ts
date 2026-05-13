@@ -1,6 +1,6 @@
 export type ViewName = 'bookmarks' | 'todo' | 'notes' | 'pomodoro' | 'settings';
 
-export type ActionHandlerKey = 'addBookmark';
+export type ActionHandlerKey = 'addBookmark' | 'addTodo';
 
 export interface ViewCommand {
   kind: 'view';
@@ -64,6 +64,14 @@ export const COMMANDS: readonly Command[] = [
     argHint: '<url>',
     label: 'Add bookmark',
     description: 'Save a URL to bookmarks',
+  },
+  {
+    kind: 'action',
+    shortcut: 't',
+    handlerKey: 'addTodo',
+    argHint: '<text>',
+    label: 'Add todo',
+    description: 'Quickly add a todo item',
   },
 ];
 
